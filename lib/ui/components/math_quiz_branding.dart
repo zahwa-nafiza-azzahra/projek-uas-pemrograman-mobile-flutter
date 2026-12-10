@@ -91,8 +91,10 @@ class MathQuizStickerTitle extends StatelessWidget {
 
   final double fontSize;
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildLayer({
+    required _StickerLayerKind kind,
+    required double strokeWidth,
+  }) {
     const title = 'Math Quiz';
     const middle = (title.length - 1) / 2.0;
 
@@ -104,90 +106,117 @@ class MathQuizStickerTitle extends StatelessWidget {
           offset: const Offset(0, -10),
           child: Transform.rotate(
             angle: -15 * math.pi / 180,
-            child: CustomPaint(
-              size: const Size(12, 18),
-              painter: _SideSparksPainter(isLeft: true),
+            child: Opacity(
+              opacity: kind == _StickerLayerKind.fill ? 1.0 : 0.0,
+              child: CustomPaint(
+                size: const Size(12, 18),
+                painter: _SideSparksPainter(isLeft: true),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: fontSize * 0.14),
         ...List.generate(title.length, (index) {
           final char = title[index];
           if (char == ' ') {
-            return const SizedBox(width: 6);
+            return SizedBox(width: fontSize * 0.24);
           }
           final isMath = index < 4;
           final color = isMath ? AppColors.quizBlue : AppColors.quizOrange;
           final diff = index - middle;
-          final angleRad = (diff * 1.5) * math.pi / 180;
-          final yOffset = diff * diff * 0.4;
-          final strokeWidth = fontSize * 0.22;
+          final angleRad = (diff * 1.4) * math.pi / 180;
+          final yOffset = diff * diff * 0.35;
 
-          return Transform.translate(
-            offset: Offset(0, yOffset),
-            child: Transform.rotate(
-              angle: angleRad,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Transform.translate(
-                    offset: const Offset(0, 5),
-                    child: Text(
-                      char,
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontFamily,
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.w700,
-                        foreground: Paint()
-                          ..style = PaintingStyle.stroke
-                          ..strokeWidth = strokeWidth
-                          ..strokeJoin = StrokeJoin.round
-                          ..color = Colors.black.withValues(alpha: 0.15),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    char,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w700,
-                      foreground: Paint()
-                        ..style = PaintingStyle.stroke
-                        ..strokeWidth = strokeWidth
-                        ..strokeJoin = StrokeJoin.round
-                        ..color = Colors.white,
-                    ),
-                  ),
-                  Text(
-                    char,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                    ),
-                  ),
-                ],
+          final TextStyle style = switch (kind) {
+            _StickerLayerKind.shadow => TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = strokeWidth
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = Colors.black.withValues(alpha: 0.15),
+              ),
+            _StickerLayerKind.outline => TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = strokeWidth
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = Colors.white,
+              ),
+            _StickerLayerKind.fill => TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+          };
+
+          final letter = Padding(
+            padding: EdgeInsets.symmetric(horizontal: fontSize * 0.035),
+            child: Transform.translate(
+              offset: Offset(0, yOffset),
+              child: Transform.rotate(
+                angle: angleRad,
+                child: Text(char, style: style),
               ),
             ),
           );
+
+          if (kind == _StickerLayerKind.shadow) {
+            return Transform.translate(
+              offset: const Offset(0, 5),
+              child: letter,
+            );
+          }
+          return letter;
         }),
-        const SizedBox(width: 6),
+        SizedBox(width: fontSize * 0.14),
         Transform.translate(
           offset: const Offset(0, -10),
           child: Transform.rotate(
             angle: 15 * math.pi / 180,
-            child: CustomPaint(
-              size: const Size(12, 18),
-              painter: _SideSparksPainter(isLeft: false),
+            child: Opacity(
+              opacity: kind == _StickerLayerKind.fill ? 1.0 : 0.0,
+              child: CustomPaint(
+                size: const Size(12, 18),
+                painter: _SideSparksPainter(isLeft: false),
+              ),
             ),
           ),
         ),
       ],
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final strokeWidth = fontSize * 0.22;
+    final horizontalBleed = strokeWidth * 0.55;
+    final verticalBleed = strokeWidth * 0.55 + 6;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalBleed,
+        vertical: verticalBleed * 0.5,
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          _buildLayer(kind: _StickerLayerKind.shadow, strokeWidth: strokeWidth),
+          _buildLayer(kind: _StickerLayerKind.outline, strokeWidth: strokeWidth),
+          _buildLayer(kind: _StickerLayerKind.fill, strokeWidth: strokeWidth),
+        ],
+      ),
+    );
+  }
 }
+
+enum _StickerLayerKind { shadow, outline, fill }
 
 class _SideSparksPainter extends CustomPainter {
   _SideSparksPainter({required this.isLeft});

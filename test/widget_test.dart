@@ -4,10 +4,13 @@ import 'package:math_quiz/main.dart';
 import 'package:math_quiz/models/quiz_question.dart';
 import 'package:math_quiz/services/local_storage_service.dart';
 import 'package:math_quiz/theme/app_theme.dart';
+import 'package:math_quiz/ui/components/math_quiz_branding.dart';
 import 'package:math_quiz/ui/screens/high_score_screen.dart';
+import 'package:math_quiz/ui/screens/level_selection_screen.dart';
 import 'package:math_quiz/ui/screens/main_menu_screen.dart';
 import 'package:math_quiz/ui/screens/quiz_screen.dart';
 import 'package:math_quiz/ui/screens/settings_screen.dart';
+import 'package:math_quiz/ui/screens/splash_screen.dart';
 
 void main() {
   setUp(() async {
@@ -189,5 +192,108 @@ void main() {
     expect(find.text('High Score'), findsOneWidget);
     expect(find.text('My Scores (Hive)'), findsOneWidget);
     expect(find.text('Leaderboard (Supabase)'), findsOneWidget);
+  });
+
+  testWidgets('SplashScreen avoids setState during build when isReady flips after timeout', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    var isReady = false;
+    var navigated = false;
+    late void Function(VoidCallback) setHostState;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            setHostState = setState;
+            if (navigated) {
+              return const Scaffold(body: Text('Main Menu Reached'));
+            }
+            return SplashScreen(
+              isReady: isReady,
+              duration: const Duration(milliseconds: 200),
+              onTimeout: () => setState(() => navigated = true),
+            );
+          },
+        ),
+      ),
+    );
+
+    // Let splash duration elapse while isReady is still false.
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(navigated, isFalse);
+
+    // Now mark services ready after timer elapsed; must not throw during build.
+    setHostState(() => isReady = true);
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Main Menu Reached'), findsOneWidget);
+  });
+
+  testWidgets('LevelSelectionScreen separates back button, title, cards, and footer', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: LevelSelectionScreen(
+          bestScoresByLevel: const {1: 140, 2: 90, 3: 0},
+          onBackClick: () {},
+          onEasyClick: () {},
+          onMediumClick: () {},
+          onHardClick: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(BackButtonAnimated), findsOneWidget);
+    expect(find.text('Select Level'), findsOneWidget);
+    expect(find.text('Choose your math challenge'), findsOneWidget);
+    expect(find.text('Small Steps, Big Minds!'), findsOneWidget);
+
+    final backRect = tester.getRect(find.byType(BackButtonAnimated));
+    final titleRect = tester.getRect(find.text('Select Level'));
+    final hardRect = tester.getRect(find.bySemanticsLabel('Hard - Test your skills'));
+    final footerRect = tester.getRect(find.text('Small Steps, Big Minds!'));
+
+    expect(backRect.overlaps(titleRect), isFalse);
+    expect(backRect.right, lessThan(titleRect.left));
+    expect(hardRect.overlaps(footerRect), isFalse);
+    expect(hardRect.bottom, lessThan(footerRect.top));
+  });
+
+  testWidgets('HighScoreScreen saves edited player name without dialog teardown error', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      const MathQuizApp(initialRoute: AppRoute.highScore),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Player'), findsOneWidget);
+
+    await tester.tap(find.text('Player'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('Edit Player Name'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Wati');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Wati'), findsOneWidget);
   });
 }

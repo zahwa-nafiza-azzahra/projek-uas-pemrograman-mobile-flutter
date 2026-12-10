@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../components/bounce_tap.dart';
+import '../components/edit_player_name_dialog.dart';
 import '../components/math_quiz_branding.dart';
 
 /// Settings screen ported from SettingsScreen.kt + Player Name editing persisted in Hive.
@@ -52,41 +53,11 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _showEditNameDialog() async {
-    final controller = TextEditingController(text: widget.playerName);
-    final updated = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'Player Name',
-          style: TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            fontWeight: FontWeight.w700,
-            color: AppColors.quizTextNavy,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          maxLength: 24,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Masukkan nama pemain',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+    final updated = await EditPlayerNameDialog.show(
+      context,
+      initialName: widget.playerName,
     );
-    controller.dispose();
+    if (!mounted) return;
     if (updated != null && updated.isNotEmpty) {
       widget.onPlayerNameChange(updated);
     }
@@ -209,13 +180,19 @@ class _SettingsScreenState extends State<SettingsScreen>
                           alignment: Alignment.centerLeft,
                           child: BackButtonAnimated(onTap: widget.onBackClick),
                         ),
-                        const Text(
-                          'Settings',
-                          style: TextStyle(
-                            fontFamily: AppTheme.fontFamily,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.quizTextNavy,
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 52),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Settings',
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.quizTextNavy,
+                              ),
+                            ),
                           ),
                         ),
                       ],

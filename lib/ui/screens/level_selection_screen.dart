@@ -47,13 +47,61 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.quizBgLight,
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/level_selection_bg.png',
-              fit: BoxFit.cover,
+              'assets/images/settings_bg.png',
+              fit: BoxFit.fill,
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final f1 = (_controller.value - 0.5) * 10;
+                  final f2 = -f1;
+                  return SafeArea(
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: 16,
+                          top: 124 + f1,
+                          child: _DecorSymbol('+', 36, AppColors.quizBlueLight.withValues(alpha: 0.7), -12),
+                        ),
+                        Positioned(
+                          right: 18,
+                          top: 128 + f2,
+                          child: _DecorSymbol('÷', 34, AppColors.quizPink.withValues(alpha: 0.65), 10),
+                        ),
+                        Positioned(
+                          left: 14,
+                          top: 235 + f2,
+                          child: _DecorSymbol('2', 34, AppColors.quizYellow.withValues(alpha: 0.75), 8),
+                        ),
+                        Positioned(
+                          right: 16,
+                          top: 260 + f1,
+                          child: _DecorSymbol('3', 34, AppColors.quizPurple.withValues(alpha: 0.55), -8),
+                        ),
+                        Positioned(
+                          left: 18,
+                          bottom: 130 - f1,
+                          child: _DecorSymbol('1', 34, AppColors.quizCoral.withValues(alpha: 0.65), -10),
+                        ),
+                        Positioned(
+                          right: 18,
+                          bottom: 135 - f2,
+                          child: _DecorSymbol('×', 34, AppColors.quizGreen.withValues(alpha: 0.65), 12),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           SafeArea(
@@ -61,19 +109,70 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(left: 16, top: 14),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: BackButtonAnimated(
-                      size: 48,
-                      onTap: widget.onBackClick,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BackButtonAnimated(
+                        size: 44,
+                        onTap: widget.onBackClick,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text.rich(
+                                  const TextSpan(
+                                    style: TextStyle(
+                                      fontFamily: AppTheme.fontFamily,
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.1,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: 'Select ',
+                                        style: TextStyle(color: AppColors.quizTextNavy),
+                                      ),
+                                      TextSpan(
+                                        text: 'Level',
+                                        style: TextStyle(color: AppColors.quizBlue),
+                                      ),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Choose your math challenge',
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTheme.fontFamily,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.quizTextMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 52),
+                    ],
                   ),
                 ),
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
                         child: AnimatedBuilder(
@@ -95,7 +194,7 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                                   shadowColor: const Color(0xFF2ECC71),
                                   onTap: widget.onEasyClick,
                                 ),
-                                const SizedBox(height: 22),
+                                const SizedBox(height: 18),
                                 _LevelCardButton(
                                   asset: 'assets/images/btn_level_medium.png',
                                   label: 'Medium - A bigger challenge',
@@ -105,7 +204,7 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                                   shadowColor: const Color(0xFFF39C12),
                                   onTap: widget.onMediumClick,
                                 ),
-                                const SizedBox(height: 22),
+                                const SizedBox(height: 18),
                                 _LevelCardButton(
                                   asset: 'assets/images/btn_level_hard.png',
                                   label: 'Hard - Test your skills',
@@ -123,10 +222,72 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                     ),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'assets/images/buku.png',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(width: 10),
+                      const Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Small Steps, Big Minds!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.quizBlue,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Image.asset(
+                        'assets/images/kalkulator.png',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.contain,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DecorSymbol extends StatelessWidget {
+  const _DecorSymbol(this.text, this.size, this.color, this.angleDeg);
+
+  final String text;
+  final double size;
+  final Color color;
+  final double angleDeg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.rotate(
+      angle: angleDeg * math.pi / 180,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          fontSize: size,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
       ),
     );
   }

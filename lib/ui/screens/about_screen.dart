@@ -118,13 +118,19 @@ class _AboutScreenState extends State<AboutScreen>
                         alignment: Alignment.centerLeft,
                         child: BackButtonAnimated(onTap: widget.onBackClick),
                       ),
-                      const Text(
-                        'About',
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.quizTextNavy,
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 52),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'About',
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.quizTextNavy,
+                            ),
+                          ),
                         ),
                       ),
                     ],

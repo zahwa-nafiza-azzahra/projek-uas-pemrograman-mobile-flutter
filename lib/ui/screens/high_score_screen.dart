@@ -5,6 +5,7 @@ import '../../models/score_entry.dart';
 import '../../services/local_storage_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
+import '../components/edit_player_name_dialog.dart';
 import '../components/math_quiz_branding.dart';
 
 /// High Score & Global Leaderboard screen powered by Hive (local) + Supabase (cloud).
@@ -65,44 +66,15 @@ class _HighScoreScreenState extends State<HighScoreScreen> {
   }
 
   Future<void> _editPlayerName() async {
-    final controller = TextEditingController(text: _repo.playerName);
-    final nextName = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'Edit Player Name',
-          style: TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            fontWeight: FontWeight.w700,
-            color: AppColors.quizTextNavy,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          maxLength: 24,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: 'Nama pemain',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+    final nextName = await EditPlayerNameDialog.show(
+      context,
+      initialName: _repo.playerName,
+      title: 'Edit Player Name',
+      hintText: 'Nama pemain',
     );
-    controller.dispose();
+    if (!mounted) return;
     if (nextName != null && nextName.isNotEmpty) {
       await _repo.updatePlayerName(nextName);
-      if (mounted) setState(() {});
     }
   }
 
@@ -163,13 +135,19 @@ class _HighScoreScreenState extends State<HighScoreScreen> {
                             alignment: Alignment.centerLeft,
                             child: BackButtonAnimated(onTap: widget.onBackClick),
                           ),
-                          const Text(
-                            'High Score',
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.quizTextNavy,
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 52),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'High Score',
+                                style: TextStyle(
+                                  fontFamily: AppTheme.fontFamily,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.quizTextNavy,
+                                ),
+                              ),
                             ),
                           ),
                         ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../components/math_quiz_branding.dart';
@@ -58,13 +59,28 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void didUpdateWidget(covariant SplashScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isReady && !oldWidget.isReady) {
-      _tryFinish();
+    if (widget.isReady && !oldWidget.isReady && _timerElapsed && !_didNavigate) {
+      // Never notify the parent during the active build phase (causes
+      // "setState() or markNeedsBuild() called during build" on cold start).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _tryFinish();
+        }
+      });
     }
   }
 
   void _tryFinish() {
     if (_didNavigate || !_timerElapsed || !widget.isReady) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _tryFinish();
+        }
+      });
+      return;
+    }
     _didNavigate = true;
     widget.onTimeout();
   }
