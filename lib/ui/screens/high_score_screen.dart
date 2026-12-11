@@ -326,12 +326,12 @@ class _TabSwitcher extends StatelessWidget {
       child: Row(
         children: [
           _TabPill(
-            label: 'My Scores (Hive)',
+            label: 'My Scores',
             selected: selectedTab == 0,
             onTap: () => onChanged(0),
           ),
           _TabPill(
-            label: 'Leaderboard (Supabase)',
+            label: 'Global Leaderboard',
             selected: selectedTab == 1,
             onTap: () => onChanged(1),
           ),

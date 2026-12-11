@@ -130,10 +130,14 @@ class _QuizScreenState extends State<QuizScreen> {
         return;
       }
       if (_timeLeft > 1) {
+        final nextTime = _timeLeft - 1;
         setState(() {
-          _timeLeft--;
+          _timeLeft = nextTime;
           _elapsedSeconds++;
         });
+        if (nextTime <= 3 && nextTime >= 1) {
+          _sound.playSfx(QuizSfx.warning);
+        }
       } else {
         timer.cancel();
         setState(() {
@@ -494,7 +498,7 @@ class _TopBadge extends StatelessWidget {
   }
 }
 
-class _QuizTimerBar extends StatelessWidget {
+class _QuizTimerBar extends StatefulWidget {
   const _QuizTimerBar({
     required this.timeLeft,
     required this.totalDuration,
@@ -506,10 +510,78 @@ class _QuizTimerBar extends StatelessWidget {
   final bool isTimeUp;
 
   @override
+  State<_QuizTimerBar> createState() => _QuizTimerBarState();
+}
+
+class _QuizTimerBarState extends State<_QuizTimerBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _updatePulse();
+  }
+
+  @override
+  void didUpdateWidget(covariant _QuizTimerBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.timeLeft != widget.timeLeft || oldWidget.isTimeUp != widget.isTimeUp) {
+      _updatePulse();
+    }
+  }
+
+  void _updatePulse() {
+    if (widget.isTimeUp || widget.timeLeft > 2) {
+      if (_pulseController.isAnimating) {
+        _pulseController.stop();
+        _pulseController.value = 1.0;
+      }
+    } else if (widget.timeLeft == 2) {
+      _pulseController.duration = const Duration(milliseconds: 450);
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    } else if (widget.timeLeft == 1) {
+      _pulseController.duration = const Duration(milliseconds: 250);
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final progress = totalDuration > 0 && !isTimeUp
-        ? (timeLeft / totalDuration).clamp(0.0, 1.0)
+    final progress = widget.totalDuration > 0 && !widget.isTimeUp
+        ? (widget.timeLeft / widget.totalDuration).clamp(0.0, 1.0)
         : 0.0;
+
+    final LinearGradient gradient = switch (widget.timeLeft) {
+      > 3 => const LinearGradient(
+          colors: [AppColors.quizYellow, AppColors.quizOrange],
+        ),
+      3 => const LinearGradient(
+          colors: [Color(0xFFF87171), Color(0xFFDC2626)],
+        ),
+      2 => const LinearGradient(
+          colors: [Color(0xFFEF4444), Color(0xFFB91C1C)],
+        ),
+      _ => const LinearGradient(
+          colors: [Color(0xFFFF2222), Color(0xFF990000)],
+        ),
+    };
+
+    final isWarning = widget.timeLeft <= 3 && widget.timeLeft > 0 && !widget.isTimeUp;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -519,23 +591,27 @@ class _QuizTimerBar extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: isTimeUp ? const Color(0xFFFEE2E2) : AppColors.quizYellow,
+              color: (widget.isTimeUp || isWarning)
+                  ? const Color(0xFFFEE2E2)
+                  : AppColors.quizYellow,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Text(
-              isTimeUp ? '⏰' : '⏱',
+              widget.isTimeUp ? '⏰' : '⏱',
               style: const TextStyle(fontSize: 17),
             ),
           ),
           const SizedBox(width: 8),
           Text(
-            '${timeLeft.toString().padLeft(2, '0')}s',
+            '${widget.timeLeft.toString().padLeft(2, '0')}s',
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: isTimeUp ? const Color(0xFFDC2626) : AppColors.quizTextNavy,
+              color: (widget.isTimeUp || isWarning)
+                  ? const Color(0xFFDC2626)
+                  : AppColors.quizTextNavy,
             ),
           ),
           const SizedBox(width: 12),
@@ -548,14 +624,34 @@ class _QuizTimerBar extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                   widthFactor: progress,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.quizYellow, AppColors.quizOrange],
-                      ),
-                    ),
+                  child: AnimatedBuilder(
+                    animation: _pulseController,
+                    builder: (context, child) {
+                      final double opacity = widget.timeLeft == 1
+                          ? 0.45 + 0.55 * _pulseController.value
+                          : (widget.timeLeft == 2
+                              ? 0.70 + 0.30 * _pulseController.value
+                              : 1.0);
+
+                      return Opacity(
+                        opacity: opacity,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(9),
+                            gradient: gradient,
+                            boxShadow: widget.timeLeft == 1
+                                ? [
+                                    BoxShadow(
+                                      color: const Color(0xFFDC2626).withValues(alpha: 0.8),
+                                      blurRadius: 6,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import '../services/local_storage_service.dart';
 
-enum QuizSfx { button, correct, incorrect, level, timeUp }
+enum QuizSfx { button, correct, incorrect, level, timeUp, warning }
 
 /// Centralized audio manager mirroring SoundManager.kt, backed by Hive settings.
 class SoundManager extends ChangeNotifier {
@@ -119,6 +119,12 @@ class SoundManager extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> stopSfx() async {
+    try {
+      await _sfxPlayer?.stop();
+    } catch (_) {}
+  }
+
   Future<void> playSfx(QuizSfx sfx, {double volume = 1.0}) async {
     if (!_isSoundEffectsEnabled || _sfxPlayer == null) return;
     final asset = switch (sfx) {
@@ -127,6 +133,7 @@ class SoundManager extends ChangeNotifier {
       QuizSfx.incorrect => 'audio/incorrect_answer.mp3',
       QuizSfx.level => 'audio/pilih_level.mp3',
       QuizSfx.timeUp => 'audio/time_up.mp3',
+      QuizSfx.warning => 'audio/button.mp3',
     };
     try {
       await _sfxPlayer?.stop();

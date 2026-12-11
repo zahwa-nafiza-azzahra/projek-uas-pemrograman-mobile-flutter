@@ -192,8 +192,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('High Score'), findsOneWidget);
-    expect(find.text('My Scores (Hive)'), findsOneWidget);
-    expect(find.text('Leaderboard (Supabase)'), findsOneWidget);
+    expect(find.text('My Scores'), findsOneWidget);
+    expect(find.text('Global Leaderboard'), findsOneWidget);
   });
 
   testWidgets('SplashScreen avoids setState during build when isReady flips after timeout', (tester) async {

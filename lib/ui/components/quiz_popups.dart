@@ -171,7 +171,7 @@ class CorrectPopupContent extends StatelessWidget {
             style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w700),
           ),
           TextSpan(
-            text: '$pointsEarned pts',
+            text: '$pointsEarned poin',
             style: const TextStyle(color: Color(0xFF15803D), fontWeight: FontWeight.w700),
           ),
         ],

@@ -365,7 +365,7 @@ class _LevelCardButtonState extends State<_LevelCardButton> {
                 border: Border.all(color: widget.shadowColor.withValues(alpha: 0.4)),
               ),
               child: Text(
-                '🏆 Best: ${widget.bestScore} pts',
+                '🏆 Best: ${widget.bestScore} poin',
                 style: const TextStyle(
                   fontFamily: AppTheme.fontFamily,
                   fontSize: 12,
