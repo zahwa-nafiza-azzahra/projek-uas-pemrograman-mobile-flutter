@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:math_quiz/main.dart';
 import 'package:math_quiz/models/quiz_question.dart';
 import 'package:math_quiz/services/local_storage_service.dart';
+import 'package:math_quiz/services/supabase_service.dart';
 import 'package:math_quiz/theme/app_theme.dart';
 import 'package:math_quiz/ui/components/math_quiz_branding.dart';
 import 'package:math_quiz/ui/screens/high_score_screen.dart';
@@ -14,6 +15,7 @@ import 'package:math_quiz/ui/screens/splash_screen.dart';
 
 void main() {
   setUp(() async {
+    SupabaseService.instance.disableForTest();
     await LocalStorageService.instance.resetForTest();
     await LocalStorageService.instance.init(inMemory: true);
   });
@@ -265,7 +267,7 @@ void main() {
     final footerRect = tester.getRect(find.text('Small Steps, Big Minds!'));
 
     expect(backRect.overlaps(titleRect), isFalse);
-    expect(backRect.right, lessThan(titleRect.left));
+    expect(backRect.bottom, lessThanOrEqualTo(titleRect.top));
     expect(hardRect.overlaps(footerRect), isFalse);
     expect(hardRect.bottom, lessThan(footerRect.top));
   });

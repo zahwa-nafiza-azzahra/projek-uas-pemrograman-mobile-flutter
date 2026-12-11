@@ -95,7 +95,7 @@ class MathQuizStickerTitle extends StatelessWidget {
     required _StickerLayerKind kind,
     required double strokeWidth,
   }) {
-    const title = 'Math Quiz';
+    const title = 'MathQuiz';
     const middle = (title.length - 1) / 2.0;
 
     return Row(
@@ -118,9 +118,6 @@ class MathQuizStickerTitle extends StatelessWidget {
         SizedBox(width: fontSize * 0.14),
         ...List.generate(title.length, (index) {
           final char = title[index];
-          if (char == ' ') {
-            return SizedBox(width: fontSize * 0.24);
-          }
           final isMath = index < 4;
           final color = isMath ? AppColors.quizBlue : AppColors.quizOrange;
           final diff = index - middle;

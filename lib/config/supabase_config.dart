@@ -10,8 +10,9 @@
 class SupabaseConfig {
   SupabaseConfig._();
 
-  static const String _defaultSupabaseUrl = '';
-  static const String _defaultSupabaseAnonKey = '';
+  static const String _defaultSupabaseUrl = 'https://ibqxjwqtgnhihiijxnxx.supabase.co';
+  static const String _defaultSupabaseAnonKey =
+      'sb_publishable_DtlYC4610dODr_1nnLW4qQ_MErR9Lpd';
 
   static const String _envUrl = String.fromEnvironment('SUPABASE_URL');
   static const String _envAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');

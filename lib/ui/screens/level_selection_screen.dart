@@ -69,12 +69,12 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                       children: [
                         Positioned(
                           left: 16,
-                          top: 124 + f1,
+                          top: 155 + f1,
                           child: _DecorSymbol('+', 36, AppColors.quizBlueLight.withValues(alpha: 0.7), -12),
                         ),
                         Positioned(
                           right: 18,
-                          top: 128 + f2,
+                          top: 160 + f2,
                           child: _DecorSymbol('÷', 34, AppColors.quizPink.withValues(alpha: 0.65), 10),
                         ),
                         Positioned(
@@ -109,63 +109,57 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: BackButtonAnimated(
+                      size: 44,
+                      onTap: widget.onBackClick,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      BackButtonAnimated(
-                        size: 44,
-                        onTap: widget.onBackClick,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(
+                          const TextSpan(
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontSize: 38,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                            ),
                             children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text.rich(
-                                  const TextSpan(
-                                    style: TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontSize: 30,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.1,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: 'Select ',
-                                        style: TextStyle(color: AppColors.quizTextNavy),
-                                      ),
-                                      TextSpan(
-                                        text: 'Level',
-                                        style: TextStyle(color: AppColors.quizBlue),
-                                      ),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
+                              TextSpan(
+                                text: 'Select ',
+                                style: TextStyle(color: AppColors.quizTextNavy),
                               ),
-                              const SizedBox(height: 3),
-                              const Text(
-                                'Choose your math challenge',
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: AppTheme.fontFamily,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.quizTextMuted,
-                                ),
+                              TextSpan(
+                                text: 'Level',
+                                style: TextStyle(color: AppColors.quizBlue),
                               ),
                             ],
                           ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                      const SizedBox(width: 52),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Choose your math challenge',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.quizTextMuted,
+                        ),
+                      ),
                     ],
                   ),
                 ),

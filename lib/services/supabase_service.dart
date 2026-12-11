@@ -14,14 +14,22 @@ class SupabaseService {
   static const String questionsTable = 'quiz_questions';
 
   bool _initialized = false;
+  bool _disabledForTest = false;
   String? _initError;
 
   bool get isConfigured => SupabaseConfig.isConfigured;
   bool get isAvailable => _initialized && SupabaseConfig.isConfigured;
   String? get initError => _initError;
 
+  @visibleForTesting
+  void disableForTest() {
+    _disabledForTest = true;
+    _initialized = false;
+    _initError = null;
+  }
+
   Future<void> init() async {
-    if (_initialized || !SupabaseConfig.isConfigured) return;
+    if (_initialized || _disabledForTest || !SupabaseConfig.isConfigured) return;
     try {
       await Supabase.initialize(
         url: SupabaseConfig.supabaseUrl,
@@ -43,7 +51,7 @@ class SupabaseService {
     try {
       await _client
           .from(leaderboardTable)
-          .upsert(entry.toSupabaseMap())
+          .upsert(entry.toSupabaseMap(), ignoreDuplicates: true)
           .timeout(const Duration(seconds: 8));
       return true;
     } catch (e) {

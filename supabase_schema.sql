@@ -49,8 +49,8 @@ create table if not exists public.quiz_questions (
     created_at timestamptz not null default now()
 );
 
-create index if not exists idx_quiz_questions_level
-    on public.quiz_questions (level, sort_order asc);
+create unique index if not exists idx_quiz_questions_level
+    on public.quiz_questions (level, sort_order);
 
 alter table public.quiz_questions enable row level security;
 
@@ -110,4 +110,4 @@ insert into public.quiz_questions (level, question_text, options, correct_answer
 (3, '22 × 3 = ?', '["62", "64", "66", "68"]', '66', 13),
 (3, '150 ÷ 25 = ?', '["4", "5", "6", "7"]', '6', 14),
 (3, '30 × 4 = ?', '["100", "110", "120", "130"]', '120', 15)
-on conflict do nothing;
+on conflict (level, sort_order) do nothing;
