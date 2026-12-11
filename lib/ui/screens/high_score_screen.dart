@@ -331,7 +331,7 @@ class _TabSwitcher extends StatelessWidget {
             onTap: () => onChanged(0),
           ),
           _TabPill(
-            label: 'Leaderboard',
+            label: 'Global Leaderboard',
             selected: selectedTab == 1,
             onTap: () => onChanged(1),
           ),
