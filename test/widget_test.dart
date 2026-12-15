@@ -153,7 +153,7 @@ void main() {
 
     expect(find.text('Quiz Complete!'), findsOneWidget);
     expect(find.text('1/2 Correct Answers'), findsOneWidget);
-    expect(find.text('Saved offline in Hive'), findsOneWidget);
+    expect(find.text('Saved offline on device'), findsOneWidget);
     expect(LocalStorageService.instance.getBestScore(level: 1), 10);
   });
 

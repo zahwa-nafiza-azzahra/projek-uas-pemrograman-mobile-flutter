@@ -266,8 +266,8 @@ class _QuizResultDialogState extends State<QuizResultDialog>
                           const SizedBox(width: 5),
                           Text(
                             widget.syncedToCloud
-                                ? 'Saved to Hive & Supabase'
-                                : 'Saved offline in Hive',
+                                ? 'Saved locally & synced online'
+                                : 'Saved offline on device',
                             style: TextStyle(
                               fontFamily: AppTheme.fontFamily,
                               fontSize: 12,

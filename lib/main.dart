@@ -106,13 +106,41 @@ class _MathQuizAppState extends State<MathQuizApp> with WidgetsBindingObserver {
     });
   }
 
+  void _handleSystemBack() {
+    switch (_currentRoute) {
+      case AppRoute.levelSelection:
+      case AppRoute.highScore:
+      case AppRoute.settings:
+        SoundManager.instance.playSfx(QuizSfx.button);
+        _navigateTo(AppRoute.mainMenu);
+      case AppRoute.about:
+        SoundManager.instance.playSfx(QuizSfx.button);
+        _navigateTo(AppRoute.settings);
+      case AppRoute.splash:
+      case AppRoute.mainMenu:
+      case AppRoute.quiz:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final allowSystemPop = _currentRoute == AppRoute.mainMenu ||
+        _currentRoute == AppRoute.splash ||
+        _currentRoute == AppRoute.quiz;
+
     return MaterialApp(
       title: 'Math Quiz',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: AnimatedBuilder(
+      home: PopScope(
+        canPop: allowSystemPop,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            _handleSystemBack();
+          }
+        },
+        child: AnimatedBuilder(
         animation: Listenable.merge([
           SoundManager.instance,
           ScoreRepository.instance,
@@ -212,6 +240,7 @@ class _MathQuizAppState extends State<MathQuizApp> with WidgetsBindingObserver {
               ),
           };
         },
+      ),
       ),
     );
   }

@@ -214,7 +214,7 @@ class _AboutScreenState extends State<AboutScreen>
                         _FeatureItem(
                           emoji: '🏆',
                           title: 'High Score & Leaderboard',
-                          description: 'Skor tersimpan offline di Hive dan sinkron ke Supabase Leaderboard.',
+                          description: 'Skor tersimpan secara lokal dan sinkron ke Leaderboard online.',
                         ),
                         _FeatureDivider(),
                         _FeatureItem(
@@ -276,7 +276,7 @@ class _AboutScreenState extends State<AboutScreen>
                         _FeatureDivider(),
                         _InfoRow(label: 'Platform', value: 'Flutter'),
                         _FeatureDivider(),
-                        _InfoRow(label: 'Database', value: 'Hive + Supabase'),
+                        _InfoRow(label: 'Storage', value: 'Local + Cloud'),
                       ],
                     ),
                   ),
