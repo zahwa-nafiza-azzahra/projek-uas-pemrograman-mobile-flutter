@@ -61,9 +61,21 @@ void main() {
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('PLAY'));
-    await tester.tap(find.bySemanticsLabel('HIGH SCORE'));
-    await tester.tap(find.bySemanticsLabel('SETTINGS'));
+    final playFinder = find.bySemanticsLabel('PLAY');
+    final highScoreFinder = find.bySemanticsLabel('HIGH SCORE');
+    final settingsFinder = find.bySemanticsLabel('SETTINGS');
+
+    final playRect = tester.getRect(playFinder);
+    final highScoreRect = tester.getRect(highScoreFinder);
+    final settingsRect = tester.getRect(settingsFinder);
+
+    expect(highScoreRect.height, closeTo(settingsRect.height, 0.5));
+    expect(highScoreRect.top - playRect.bottom, closeTo(12.0, 2.0));
+    expect(settingsRect.left - highScoreRect.right, closeTo(12.0, 0.5));
+
+    await tester.tap(playFinder);
+    await tester.tap(highScoreFinder);
+    await tester.tap(settingsFinder);
     await tester.pump();
 
     expect(playTapped, isTrue);
@@ -233,18 +245,21 @@ void main() {
     expect(find.text('Main Menu Reached'), findsOneWidget);
   });
 
-  testWidgets('LevelSelectionScreen separates back button, title, cards, and footer', (tester) async {
+  testWidgets('LevelSelectionScreen uses level_selection_bg without duplicate back button', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
+
+    var backTapped = false;
+    var easyTapped = false;
 
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
         home: LevelSelectionScreen(
           bestScoresByLevel: const {1: 140, 2: 90, 3: 0},
-          onBackClick: () {},
-          onEasyClick: () {},
+          onBackClick: () => backTapped = true,
+          onEasyClick: () => easyTapped = true,
           onMediumClick: () {},
           onHardClick: () {},
         ),
@@ -252,15 +267,45 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(BackButtonAnimated), findsOneWidget);
-    expect(find.text('Select Level'), findsOneWidget);
-    expect(find.text('Choose your math challenge'), findsOneWidget);
+    expect(find.byType(BackButtonAnimated), findsNothing);
+    final backTarget = find.byKey(const Key('level_selection_back_button'));
+    expect(backTarget, findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName == 'assets/images/level_selection_bg.png',
+      ),
+      findsOneWidget,
+    );
 
-    final backRect = tester.getRect(find.byType(BackButtonAnimated));
-    final titleRect = tester.getRect(find.text('Select Level'));
+    final easyCard = find.bySemanticsLabel('Easy - Build your basics');
+    final mediumCard = find.bySemanticsLabel('Medium - A bigger challenge');
+    final hardCard = find.bySemanticsLabel('Hard - Test your skills');
+    expect(easyCard, findsOneWidget);
+    expect(mediumCard, findsOneWidget);
+    expect(hardCard, findsOneWidget);
 
-    expect(backRect.overlaps(titleRect), isFalse);
-    expect(backRect.bottom, lessThanOrEqualTo(titleRect.top));
+    final backRect = tester.getRect(backTarget);
+    final easyRect = tester.getRect(easyCard);
+    final mediumRect = tester.getRect(mediumCard);
+    final hardRect = tester.getRect(hardCard);
+
+    expect(backRect.bottom, lessThanOrEqualTo(easyRect.top));
+    expect(easyRect.width, closeTo(mediumRect.width, 0.5));
+    expect(mediumRect.width, closeTo(hardRect.width, 0.5));
+    expect(easyRect.height, closeTo(mediumRect.height, 0.5));
+    expect(mediumRect.height, closeTo(hardRect.height, 0.5));
+    expect(mediumRect.top - easyRect.bottom, closeTo(hardRect.top - mediumRect.bottom, 0.5));
+    expect(easyRect.bottom, lessThanOrEqualTo(mediumRect.top));
+    expect(mediumRect.bottom, lessThanOrEqualTo(hardRect.top));
+    expect(hardRect.bottom, lessThanOrEqualTo(800.0 * 0.82));
+
+    await tester.tap(backTarget);
+    await tester.tap(easyCard);
+    expect(backTapped, isTrue);
+    expect(easyTapped, isTrue);
   });
 
   testWidgets('HighScoreScreen saves edited player name without dialog teardown error', (tester) async {

@@ -4,7 +4,6 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../components/bounce_tap.dart';
 import '../components/math_quiz_branding.dart';
-import '../components/primary_button.dart';
 
 /// Screen 2: MainMenuScreen ported from MainMenuScreen.kt + High Score button from assets.
 class MainMenuScreen extends StatefulWidget {
@@ -73,7 +72,7 @@ class _MainMenuScreenState extends State<MainMenuScreen>
           final mascotImgSize = mascotBoxSize * 0.78;
           final titleFontSize = (w * 0.132).clamp(36.0, 56.0);
           final taglineFontSize = (w * 0.052).clamp(16.0, 22.0);
-          final playBtnHeight = (h * 0.112).clamp(72.0, 102.0);
+          const double buttonGap = 12.0;
 
           return Stack(
             fit: StackFit.expand,
@@ -189,63 +188,54 @@ class _MainMenuScreenState extends State<MainMenuScreen>
                           AnimatedBuilder(
                             animation: _playPulseController,
                             builder: (context, child) {
-                              final bounce = -5.0 * _playPulseController.value;
-                              final scale = 1.0 + 0.025 * _playPulseController.value;
-                              return Transform.translate(
-                                offset: Offset(0, bounce),
-                                child: Transform.scale(scale: scale, child: child),
-                              );
+                              final scale = 1.0 + 0.02 * _playPulseController.value;
+                              return Transform.scale(scale: scale, child: child);
                             },
-                            child: FractionallySizedBox(
-                              widthFactor: 0.92,
-                              child: PrimaryButton(
-                                text: 'PLAY',
-                                imageAsset: 'assets/images/btn_play.png',
-                                height: playBtnHeight,
-                                onTap: widget.onPlayClick,
+                            child: BounceTap(
+                              onTap: widget.onPlayClick,
+                              child: AspectRatio(
+                                aspectRatio: 1675 / 508,
+                                child: Image.asset(
+                                  'assets/images/btn_play.png',
+                                  fit: BoxFit.fill,
+                                  semanticLabel: 'PLAY',
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          AnimatedBuilder(
-                            animation: _playPulseController,
-                            builder: (context, child) {
-                              final dy = (_playPulseController.value - 0.5) * 5;
-                              return Transform.translate(offset: Offset(0, dy), child: child);
-                            },
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: BounceTap(
-                                    pressedScale: 0.93,
-                                    onTap: widget.onHighScoreClick,
-                                    child: AspectRatio(
-                                      aspectRatio: 2.83,
-                                      child: Image.asset(
-                                        'assets/images/btn_high_score.png',
-                                        fit: BoxFit.fill,
-                                        semanticLabel: 'HIGH SCORE',
-                                      ),
+                          const SizedBox(height: buttonGap),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: BounceTap(
+                                  pressedScale: 0.93,
+                                  onTap: widget.onHighScoreClick,
+                                  child: AspectRatio(
+                                    aspectRatio: 2.98,
+                                    child: Image.asset(
+                                      'assets/images/btn_high_score.png',
+                                      fit: BoxFit.fill,
+                                      semanticLabel: 'HIGH SCORE',
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: BounceTap(
-                                    pressedScale: 0.93,
-                                    onTap: widget.onSettingsClick,
-                                    child: AspectRatio(
-                                      aspectRatio: 2.83,
-                                      child: Image.asset(
-                                        'assets/images/btn_settings.png',
-                                        fit: BoxFit.fill,
-                                        semanticLabel: 'SETTINGS',
-                                      ),
+                              ),
+                              const SizedBox(width: buttonGap),
+                              Expanded(
+                                child: BounceTap(
+                                  pressedScale: 0.93,
+                                  onTap: widget.onSettingsClick,
+                                  child: AspectRatio(
+                                    aspectRatio: 2.98,
+                                    child: Image.asset(
+                                      'assets/images/btn_settings.png',
+                                      fit: BoxFit.fill,
+                                      semanticLabel: 'SETTINGS',
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 18),
                         ],
