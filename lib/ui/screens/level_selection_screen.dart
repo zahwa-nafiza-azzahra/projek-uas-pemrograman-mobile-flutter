@@ -59,164 +59,194 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
           ),
           Positioned.fill(
             child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  final f1 = (_controller.value - 0.5) * 10;
-                  final f2 = -f1;
-                  return SafeArea(
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: 16,
-                          top: 155 + f1,
-                          child: _DecorSymbol('+', 36, AppColors.quizBlueLight.withValues(alpha: 0.7), -12),
-                        ),
-                        Positioned(
-                          right: 18,
-                          top: 160 + f2,
-                          child: _DecorSymbol('÷', 34, AppColors.quizPink.withValues(alpha: 0.65), 10),
-                        ),
-                        Positioned(
-                          left: 14,
-                          top: 235 + f2,
-                          child: _DecorSymbol('2', 34, AppColors.quizYellow.withValues(alpha: 0.75), 8),
-                        ),
-                        Positioned(
-                          right: 16,
-                          top: 260 + f1,
-                          child: _DecorSymbol('3', 34, AppColors.quizPurple.withValues(alpha: 0.55), -8),
-                        ),
-                        Positioned(
-                          left: 18,
-                          bottom: 130 - f1,
-                          child: _DecorSymbol('1', 34, AppColors.quizCoral.withValues(alpha: 0.65), -10),
-                        ),
-                        Positioned(
-                          right: 18,
-                          bottom: 135 - f2,
-                          child: _DecorSymbol('×', 34, AppColors.quizGreen.withValues(alpha: 0.65), 12),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+              child: SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final w = constraints.maxWidth;
+                    final h = constraints.maxHeight;
+                    final symbolScale = (w / 390).clamp(0.82, 1.15);
+                    final sideInset = (w * 0.04).clamp(12.0, 28.0);
+
+                    return AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        final f1 = (_controller.value - 0.5) * 10;
+                        final f2 = -f1;
+                        return Stack(
+                          children: [
+                            Positioned(
+                              left: sideInset,
+                              top: h * 0.20 + f1,
+                              child: _DecorSymbol('+', 34 * symbolScale, AppColors.quizBlueLight.withValues(alpha: 0.7), -12),
+                            ),
+                            Positioned(
+                              right: sideInset,
+                              top: h * 0.21 + f2,
+                              child: _DecorSymbol('÷', 32 * symbolScale, AppColors.quizPink.withValues(alpha: 0.65), 10),
+                            ),
+                            Positioned(
+                              left: sideInset,
+                              top: h * 0.44 + f2,
+                              child: _DecorSymbol('2', 32 * symbolScale, AppColors.quizYellow.withValues(alpha: 0.75), 8),
+                            ),
+                            Positioned(
+                              right: sideInset,
+                              top: h * 0.48 + f1,
+                              child: _DecorSymbol('3', 32 * symbolScale, AppColors.quizPurple.withValues(alpha: 0.55), -8),
+                            ),
+                            Positioned(
+                              left: sideInset,
+                              bottom: h * 0.14 - f1,
+                              child: _DecorSymbol('1', 32 * symbolScale, AppColors.quizCoral.withValues(alpha: 0.65), -10),
+                            ),
+                            Positioned(
+                              right: sideInset,
+                              bottom: h * 0.15 - f2,
+                              child: _DecorSymbol('×', 32 * symbolScale, AppColors.quizGreen.withValues(alpha: 0.65), 12),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
           SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: BackButtonAnimated(
-                      size: 44,
-                      onTap: widget.onBackClick,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final h = constraints.maxHeight;
+                final isCompactHeight = h < 640;
+                final isWide = w >= 600;
+                final horizontalPadding = (w * 0.06).clamp(18.0, 40.0);
+                final titleFontSize = isWide ? 42.0 : (w < 360 ? 32.0 : 36.0);
+                final subtitleFontSize = isWide ? 16.0 : (w < 360 ? 13.5 : 14.5);
+                final headerToCardsGap = isCompactHeight ? 10.0 : (h * 0.022).clamp(14.0, 22.0);
+                final cardSpacing = isCompactHeight ? 12.0 : (h * 0.022).clamp(14.0, 20.0);
+                final cardMaxWidth = isWide ? 460.0 : (isCompactHeight ? 360.0 : 410.0);
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, isCompactHeight ? 8 : 12, 16, 2),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: BackButtonAnimated(
+                          size: isCompactHeight ? 40 : 44,
+                          onTap: widget.onBackClick,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text.rich(
-                          const TextSpan(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text.rich(
+                              TextSpan(
+                                style: TextStyle(
+                                  fontFamily: AppTheme.fontFamily,
+                                  fontSize: titleFontSize,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.1,
+                                ),
+                                children: const [
+                                  TextSpan(
+                                    text: 'Select ',
+                                    style: TextStyle(color: AppColors.quizTextNavy),
+                                  ),
+                                  TextSpan(
+                                    text: 'Level',
+                                    style: TextStyle(color: AppColors.quizBlue),
+                                  ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Choose your math challenge',
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: AppTheme.fontFamily,
-                              fontSize: 38,
-                              fontWeight: FontWeight.w700,
-                              height: 1.1,
+                              fontSize: subtitleFontSize,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.quizTextMuted,
                             ),
-                            children: [
-                              TextSpan(
-                                text: 'Select ',
-                                style: TextStyle(color: AppColors.quizTextNavy),
-                              ),
-                              TextSpan(
-                                text: 'Level',
-                                style: TextStyle(color: AppColors.quizBlue),
-                              ),
-                            ],
                           ),
-                          textAlign: TextAlign.center,
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Choose your math challenge',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.quizTextMuted,
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          headerToCardsGap,
+                          horizontalPadding,
+                          24,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, _) {
-                            final wave1 = math.sin(_controller.value * math.pi) * 6 - 3;
-                            final wave2 = -wave1;
-                            final glow = 0.20 + 0.35 * _controller.value;
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: cardMaxWidth),
+                            child: AnimatedBuilder(
+                              animation: _controller,
+                              builder: (context, _) {
+                                final wave1 = math.sin(_controller.value * math.pi) * 6 - 3;
+                                final wave2 = -wave1;
+                                final glow = 0.20 + 0.35 * _controller.value;
 
-                            return Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _LevelCardButton(
-                                  asset: 'assets/images/btn_level_easy.png',
-                                  label: 'Easy - Build your basics',
-                                  bestScore: widget.bestScoresByLevel[1] ?? 0,
-                                  floatOffset: wave1,
-                                  glowAlpha: glow,
-                                  shadowColor: const Color(0xFF2ECC71),
-                                  onTap: widget.onEasyClick,
-                                ),
-                                const SizedBox(height: 18),
-                                _LevelCardButton(
-                                  asset: 'assets/images/btn_level_medium.png',
-                                  label: 'Medium - A bigger challenge',
-                                  bestScore: widget.bestScoresByLevel[2] ?? 0,
-                                  floatOffset: wave2,
-                                  glowAlpha: glow,
-                                  shadowColor: const Color(0xFFF39C12),
-                                  onTap: widget.onMediumClick,
-                                ),
-                                const SizedBox(height: 18),
-                                _LevelCardButton(
-                                  asset: 'assets/images/btn_level_hard.png',
-                                  label: 'Hard - Test your skills',
-                                  bestScore: widget.bestScoresByLevel[3] ?? 0,
-                                  floatOffset: wave1,
-                                  glowAlpha: glow,
-                                  shadowColor: const Color(0xFFE74C3C),
-                                  onTap: widget.onHardClick,
-                                ),
-                              ],
-                            );
-                          },
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _LevelCardButton(
+                                      asset: 'assets/images/btn_level_easy.png',
+                                      label: 'Easy - Build your basics',
+                                      bestScore: widget.bestScoresByLevel[1] ?? 0,
+                                      floatOffset: wave1,
+                                      glowAlpha: glow,
+                                      shadowColor: const Color(0xFF2ECC71),
+                                      onTap: widget.onEasyClick,
+                                    ),
+                                    SizedBox(height: cardSpacing),
+                                    _LevelCardButton(
+                                      asset: 'assets/images/btn_level_medium.png',
+                                      label: 'Medium - A bigger challenge',
+                                      bestScore: widget.bestScoresByLevel[2] ?? 0,
+                                      floatOffset: wave2,
+                                      glowAlpha: glow,
+                                      shadowColor: const Color(0xFFF39C12),
+                                      onTap: widget.onMediumClick,
+                                    ),
+                                    SizedBox(height: cardSpacing),
+                                    _LevelCardButton(
+                                      asset: 'assets/images/btn_level_hard.png',
+                                      label: 'Hard - Test your skills',
+                                      bestScore: widget.bestScoresByLevel[3] ?? 0,
+                                      floatOffset: wave1,
+                                      glowAlpha: glow,
+                                      shadowColor: const Color(0xFFE74C3C),
+                                      onTap: widget.onHardClick,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         ],
