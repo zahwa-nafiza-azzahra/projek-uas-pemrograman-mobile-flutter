@@ -252,33 +252,6 @@ class _QuizResultDialogState extends State<QuizResultDialog>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            widget.syncedToCloud ? Icons.cloud_done_rounded : Icons.save_rounded,
-                            size: 15,
-                            color: widget.syncedToCloud
-                                ? AppColors.quizGreenDark
-                                : AppColors.quizBlueDark,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            widget.syncedToCloud
-                                ? 'Saved locally & synced online'
-                                : 'Saved offline on device',
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: widget.syncedToCloud
-                                  ? AppColors.quizGreenDark
-                                  : AppColors.quizBlueDark,
-                            ),
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 16),
                       _ResultImageButton(
                         asset: 'assets/images/btn_next_level.png',

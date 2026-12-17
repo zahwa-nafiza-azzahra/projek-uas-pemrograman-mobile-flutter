@@ -35,7 +35,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2600));
     await tester.pump();
 
-    expect(find.text('Best: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel('PLAY'), findsOneWidget);
   });
 
   testWidgets('MainMenuScreen displays player stats and handles taps', (tester) async {
@@ -60,9 +60,6 @@ void main() {
         ),
       ),
     );
-
-    expect(find.text('Andi'), findsOneWidget);
-    expect(find.text('Best: 140'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('PLAY'));
     await tester.tap(find.bySemanticsLabel('HIGH SCORE'));
@@ -153,7 +150,6 @@ void main() {
 
     expect(find.text('Quiz Complete!'), findsOneWidget);
     expect(find.text('1/2 Correct Answers'), findsOneWidget);
-    expect(find.text('Saved offline on device'), findsOneWidget);
     expect(LocalStorageService.instance.getBestScore(level: 1), 10);
   });
 
@@ -259,17 +255,12 @@ void main() {
     expect(find.byType(BackButtonAnimated), findsOneWidget);
     expect(find.text('Select Level'), findsOneWidget);
     expect(find.text('Choose your math challenge'), findsOneWidget);
-    expect(find.text('Small Steps, Big Minds!'), findsOneWidget);
 
     final backRect = tester.getRect(find.byType(BackButtonAnimated));
     final titleRect = tester.getRect(find.text('Select Level'));
-    final hardRect = tester.getRect(find.bySemanticsLabel('Hard - Test your skills'));
-    final footerRect = tester.getRect(find.text('Small Steps, Big Minds!'));
 
     expect(backRect.overlaps(titleRect), isFalse);
     expect(backRect.bottom, lessThanOrEqualTo(titleRect.top));
-    expect(hardRect.overlaps(footerRect), isFalse);
-    expect(hardRect.bottom, lessThan(footerRect.top));
   });
 
   testWidgets('HighScoreScreen saves edited player name without dialog teardown error', (tester) async {

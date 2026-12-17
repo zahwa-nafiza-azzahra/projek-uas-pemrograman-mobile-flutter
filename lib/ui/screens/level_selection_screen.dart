@@ -216,43 +216,6 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen>
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        'assets/images/buku.png',
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(width: 10),
-                      const Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'Small Steps, Big Minds!',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.quizBlue,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Image.asset(
-                        'assets/images/kalkulator.png',
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.contain,
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -355,26 +318,6 @@ class _LevelCardButtonState extends State<_LevelCardButton> {
               ),
             ),
           ),
-          if (widget.bestScore > 0) ...[
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: widget.shadowColor.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                '🏆 Best: ${widget.bestScore} poin',
-                style: const TextStyle(
-                  fontFamily: AppTheme.fontFamily,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.quizTextNavy,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

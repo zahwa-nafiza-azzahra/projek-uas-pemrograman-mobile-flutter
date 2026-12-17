@@ -247,62 +247,6 @@ class _MainMenuScreenState extends State<MainMenuScreen>
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          BounceTap(
-                            onTap: widget.onHighScoreClick,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.92),
-                                borderRadius: BorderRadius.circular(50),
-                                border: Border.all(
-                                  color: AppColors.quizBlueLight.withValues(alpha: 0.45),
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.person_rounded, size: 18, color: AppColors.quizBlue),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    widget.playerName,
-                                    style: const TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.quizTextNavy,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Container(
-                                    width: 1.5,
-                                    height: 14,
-                                    color: AppColors.quizTextMuted.withValues(alpha: 0.35),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  const Text('🏆', style: TextStyle(fontSize: 14)),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Best: ${widget.bestScore}',
-                                    style: const TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.quizOrangeDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
                           const SizedBox(height: 18),
                         ],
                       ),
